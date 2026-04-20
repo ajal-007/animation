@@ -1,78 +1,65 @@
 import 'package:flutter/material.dart';
 
-
-void main(List<String> args) {
-  runApp(const MyWidget());
+void main() {
+  runApp(const MyApp());
 }
 
-
-class MyWidget extends StatelessWidget {
-  const MyWidget({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      home: ChangePosition(),
+    return const MaterialApp(
+      home: SizeAnimationPage(),
     );
   }
 }
-class ChangePosition extends StatefulWidget {
-  const ChangePosition({super.key});
+
+class SizeAnimationPage extends StatefulWidget {
+  const SizeAnimationPage({super.key});
 
   @override
-  State<ChangePosition> createState() => _ChangePositionState();
+  State<SizeAnimationPage> createState() => _SizeAnimationPageState();
 }
 
-class _ChangePositionState extends State<ChangePosition> with SingleTickerProviderStateMixin {
+class _SizeAnimationPageState extends State<SizeAnimationPage> {
 
-  late AnimationController _animationController;
-  late Animation<double> _animation;
-  late Animation<Color?> _colorAnimation;
-
-  bool _isLeft = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _animationController = AnimationController(
-      duration: const Duration(seconds: 1),
-      vsync: this,
-    );
-    _animation = Tween<double>(begin: 0.8, end: 3).animate(_animationController);
-    _colorAnimation = ColorTween(
-  begin: Colors.red,
-  end: Colors.blue,
-).animate(_animationController);
-  }
-
-  void _togglePosition() {
-    if (_isLeft) {
-      _animationController.forward();
-    } else {
-      _animationController.reverse();
-    }
-    _isLeft = !_isLeft;
-  }
+  bool isExpanded = false;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Change Position'),
-      ),
-      body: Center(
-        child: AnimatedBuilder(
-          animation: _animation,
-          builder: (context, child) {
-            return Transform.translate(
-              offset: Offset(_animation.value, 0),
-              child: ElevatedButton(
-                onPressed: _togglePosition,
-                child: Text('Move',style: TextStyle(color: _colorAnimation.value),),
+      appBar: AppBar(title: const Text("Size Animation")),
+      body: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          
+          // Animated Container
+          Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 500),
+              curve: Curves.easeInOut,
+              width: isExpanded ? 250 : 100,
+              height: isExpanded ? 250 : 100,
+              decoration: BoxDecoration(
+                color: Colors.blue,
+                borderRadius: BorderRadius.circular(20),
               ),
-            );
-          },
-        ),
+            ),
+          ),
+
+          const SizedBox(height: 40),
+
+          // Button
+          ElevatedButton(
+            onPressed: () {
+              setState(() {
+                isExpanded = !isExpanded;
+              });
+            },
+            child: const Text("Animate Size"),
+          ),
+        ],
       ),
     );
   }
